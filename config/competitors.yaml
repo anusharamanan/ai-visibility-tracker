@@ -1,0 +1,37 @@
+# Competitor set for share-of-voice comparison. Fully user-editable --
+# add/remove brands here as the panel scope changes.
+brands:
+  - name: Cue
+    domain: cue.cc
+    aliases:
+      - Cue
+      - Cue Clothing Co
+  - name: Seed Heritage
+    domain: seedheritage.com
+    aliases:
+      - Seed Heritage
+      - Seed
+  - name: Gorman
+    domain: gormanshop.com.au
+    aliases:
+      - Gorman
+  - name: David Lawrence
+    domain: davidlawrence.com.au
+    aliases:
+      - David Lawrence
+  - name: Portmans
+    domain: portmans.com.au
+    aliases:
+      - Portmans
+  - name: Sportscraft
+    domain: sportscraft.com.au
+    aliases:
+      - Sportscraft
+  - name: Forever New
+    domain: forevernew.com.au
+    aliases:
+      - Forever New
+  - name: Veronika Maine
+    domain: veronikamaine.com.au
+    aliases:
+      - Veronika Maine

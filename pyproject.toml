@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aivisibility"
+version = "0.1.0"
+description = "AI visibility / GEO tracker for Country Road Group brands"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]

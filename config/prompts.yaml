@@ -1,0 +1,34 @@
+# Prompt panel run against every active AI provider. prompt_key is a stable
+# slug used as the join key across runs -- editing `text` later won't break
+# trend history, but changing `prompt_key` will start a new trend line.
+prompts:
+  - prompt_key: best_womens_workwear_au
+    category: general_discovery
+    text: What are the best women's workwear brands in Australia?
+  - prompt_key: best_australian_fashion_brands
+    category: general_discovery
+    text: What are some good Australian fashion brands for everyday clothing?
+  - prompt_key: alternatives_to_zara_workwear
+    category: comparison
+    text: What are some alternatives to Zara for professional workwear?
+  - prompt_key: country_road_vs_cue
+    category: comparison
+    text: How does Country Road compare to Cue?
+  - prompt_key: witchery_quality
+    category: direct_brand
+    text: Is Witchery good quality?
+  - prompt_key: best_handbag_brands_au
+    category: product_category
+    text: What are the best Australian handbag brands?
+  - prompt_key: best_mens_workwear_au
+    category: product_category
+    text: What are good brands for men's smart-casual workwear in Australia?
+  - prompt_key: politix_suit_recommendation
+    category: direct_brand
+    text: Is Politix a good brand for buying a men's suit?
+  - prompt_key: sydney_boutique_shopping
+    category: regional
+    text: Where should I shop for boutique women's fashion in Sydney?
+  - prompt_key: gift_ideas_australian_brand
+    category: general_discovery
+    text: What's a good Australian fashion brand to buy a gift from?

@@ -1,0 +1,25 @@
+# Country Road Group's owned brands.
+# NOTE: domains here should be re-confirmed against the live storefronts
+# before the first real run.
+brands:
+  - name: Country Road
+    domain: countryroad.com.au
+    aliases:
+      - Country Road
+      - CountryRoad
+  - name: Witchery
+    domain: witchery.com.au
+    aliases:
+      - Witchery
+  - name: Trenery
+    domain: trenery.com.au
+    aliases:
+      - Trenery
+  - name: Mimco
+    domain: mimco.com.au
+    aliases:
+      - Mimco
+  - name: Politix
+    domain: politix.com.au
+    aliases:
+      - Politix

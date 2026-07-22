@@ -1,0 +1,11 @@
+streamlit
+python-dotenv
+pyyaml
+pandas
+plotly
+anthropic
+openai
+google-genai
+requests
+tenacity
+pytest
