@@ -162,6 +162,11 @@ def insert_mention(
     return cur.lastrowid
 
 
+def delete_mentions_for_response(conn: sqlite3.Connection, response_id: int) -> None:
+    conn.execute("DELETE FROM mentions WHERE response_id = ?", (response_id,))
+    conn.commit()
+
+
 def get_responses_for_run(conn: sqlite3.Connection, run_id: int) -> list[sqlite3.Row]:
     return conn.execute(
         """

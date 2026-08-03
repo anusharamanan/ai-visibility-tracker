@@ -17,6 +17,12 @@ _NUMBERED_LINE_RE = re.compile(r"^\s*(\d+)[.)]\s+")
 _BULLET_LINE_RE = re.compile(r"^\s*[-*•]\s+")
 _ALL_BULLET_LINES_RE = re.compile(r"^\s*[-*•]\s+", re.MULTILINE)
 
+# "Country Road Group" names the parent company, not the Country Road brand
+# itself -- e.g. "Trenery (Country Road Group)" is a mention of Trenery, not
+# of Country Road. Skip alias matches immediately followed by "Group" and
+# keep looking for a genuine standalone mention.
+_GROUP_SUFFIX_RE = re.compile(r"^\s+group\b", re.IGNORECASE)
+
 SNIPPET_CONTEXT_CHARS = 40
 
 
@@ -49,18 +55,18 @@ def _position_rank(text: str, match_start: int) -> int | None:
 
 def detect_mention(text: str, brand: Brand) -> MentionResult:
     for alias in brand.aliases:
-        match = _alias_pattern(alias).search(text)
-        if not match:
-            continue
+        for match in _alias_pattern(alias).finditer(text):
+            if _GROUP_SUFFIX_RE.match(text[match.end():]):
+                continue
 
-        snippet_start = max(0, match.start() - SNIPPET_CONTEXT_CHARS)
-        snippet_end = min(len(text), match.end() + SNIPPET_CONTEXT_CHARS)
+            snippet_start = max(0, match.start() - SNIPPET_CONTEXT_CHARS)
+            snippet_end = min(len(text), match.end() + SNIPPET_CONTEXT_CHARS)
 
-        return MentionResult(
-            mentioned=True,
-            position_rank=_position_rank(text, match.start()),
-            matched_snippet=text[snippet_start:snippet_end].strip(),
-            needs_review=brand.name in AMBIGUOUS_BRAND_NAMES,
-        )
+            return MentionResult(
+                mentioned=True,
+                position_rank=_position_rank(text, match.start()),
+                matched_snippet=text[snippet_start:snippet_end].strip(),
+                needs_review=brand.name in AMBIGUOUS_BRAND_NAMES,
+            )
 
     return MentionResult(mentioned=False, position_rank=None, matched_snippet=None, needs_review=False)

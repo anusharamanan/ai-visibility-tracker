@@ -35,6 +35,15 @@ def main(argv: list[str] | None = None) -> None:
         help="Load config and report which providers are active, without calling any APIs.",
     )
 
+    reanalyze_parser = subparsers.add_parser(
+        "reanalyze",
+        help="Recompute mentions/citations/sentiment for already-stored responses, "
+        "without re-querying provider APIs (use after fixing analysis logic).",
+    )
+    reanalyze_parser.add_argument(
+        "--run-id", type=int, default=None, help="Only reanalyze responses from this run (default: all runs)."
+    )
+
     args = parser.parse_args(argv)
 
     if args.command == "run":
@@ -43,6 +52,9 @@ def main(argv: list[str] | None = None) -> None:
         else:
             run_id = runner.run(label=args.label)
             print(f"run {run_id} complete")
+    elif args.command == "reanalyze":
+        count = runner.reanalyze(run_id=args.run_id)
+        print(f"reanalyzed {count} responses")
 
 
 if __name__ == "__main__":

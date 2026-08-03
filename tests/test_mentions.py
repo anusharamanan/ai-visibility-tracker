@@ -26,6 +26,20 @@ def test_country_road_always_flagged_for_review():
     assert result.needs_review is True
 
 
+def test_country_road_group_reference_does_not_count_as_mention():
+    text = "Trenery (Country Road Group) offers minimalist basics."
+    result = detect_mention(text, COUNTRY_ROAD)
+    assert result.mentioned is False
+
+
+def test_country_road_group_reference_skipped_in_favor_of_real_mention():
+    text = "Trenery (Country Road Group) offers minimalist basics. Country Road has classic staples."
+    result = detect_mention(text, COUNTRY_ROAD)
+    assert result.mentioned is True
+    assert "classic staples" in result.matched_snippet
+    assert result.needs_review is True
+
+
 def test_cue_does_not_match_inside_rescue_or_cued():
     result = detect_mention("The store might rescue your wardrobe with cued-up trends.", CUE)
     assert result.mentioned is False

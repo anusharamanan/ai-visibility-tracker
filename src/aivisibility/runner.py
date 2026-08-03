@@ -3,6 +3,7 @@ prompt, store responses, then run mention/citation/sentiment analysis."""
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -114,3 +115,59 @@ def run(db_path: Path | str | None = None, label: str | None = None) -> int:
     repo.finish_run(conn, run_id)
     conn.close()
     return run_id
+
+
+def reanalyze(db_path: Path | str | None = None, run_id: int | None = None) -> int:
+    """Recompute mentions/citations/sentiment for already-stored raw_text,
+    without re-querying provider APIs. Use after an analysis-logic fix so
+    existing responses reflect it without spending on new API calls."""
+    conn = db.get_connection(db_path) if db_path is not None else db.get_connection()
+    db.init_schema(conn)
+
+    brands = config_loader.load_brands()
+    brand_ids = repo.upsert_brands(conn, brands)
+
+    sentiment_client = None
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        sentiment_client = sentiment_analysis.build_client(
+            api_key=os.environ["ANTHROPIC_API_KEY"],
+            model_name=os.environ.get("ANTHROPIC_SENTIMENT_MODEL", "claude-haiku-4-5-20251001"),
+        )
+    else:
+        logger.warning("skipping sentiment analysis: ANTHROPIC_API_KEY not set")
+
+    responses = repo.raw_responses(conn, run_id=run_id)
+    reanalyzed = 0
+    for response in responses:
+        if response["error"] is not None or not response["raw_text"]:
+            continue
+
+        repo.delete_mentions_for_response(conn, response["id"])
+        citations = json.loads(response["citations_json"] or "[]")
+
+        for brand in brands:
+            match = mentions_analysis.detect_mention(response["raw_text"], brand)
+            domain_cited = citations_analysis.is_domain_cited(brand, citations, response["raw_text"])
+
+            sentiment_label = sentiment_score = None
+            if match.mentioned and sentiment_client is not None:
+                sentiment_label, sentiment_score = sentiment_analysis.classify_sentiment(
+                    sentiment_client, brand.name, response["raw_text"]
+                )
+
+            repo.insert_mention(
+                conn,
+                response_id=response["id"],
+                brand_id=brand_ids[brand.name],
+                mentioned=match.mentioned,
+                position_rank=match.position_rank,
+                sentiment_label=sentiment_label,
+                sentiment_score=sentiment_score,
+                domain_cited=domain_cited,
+                matched_snippet=match.matched_snippet,
+                needs_review=match.needs_review,
+            )
+        reanalyzed += 1
+
+    conn.close()
+    return reanalyzed
